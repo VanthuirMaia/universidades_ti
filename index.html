@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Depois do técnico, para onde sua linha vai?</title>
+<meta name="description" content="Cursos superiores de tecnologia no Agreste de Pernambuco e em Recife: instituição, curso, custo, duração e possibilidades de carreira." />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400..700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<!-- React + Babel standalone (sem necessidade de build/Node) -->
+<script crossorigin src="https://unpkg.com/react@18.2.0/umd/react.production.min.js"></script>
+<script crossorigin src="https://unpkg.com/react-dom@18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://unpkg.com/@babel/standalone@7.24.7/babel.min.js"></script>
+
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body { font-family: 'Inter', system-ui, sans-serif; background: #f7f4ea; }
+  button:focus-visible, a:focus-visible { outline: 2px solid #1f6f54; outline-offset: 2px; }
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; }
+  }
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<div id="erro-fatal" style="display:none; max-width:760px; margin:3rem auto; padding:1.5rem; font-family: monospace; background:#fff0f0; border:1px solid #d33; border-radius:8px; color:#900; white-space:pre-wrap;"></div>
+<script>
+  window.addEventListener('error', function (e) {
+    var box = document.getElementById('erro-fatal');
+    if (box) {
+      box.style.display = 'block';
+      box.textContent = 'Erro ao carregar a página: ' + e.message + '\n\nVerifique sua conexão com a internet (a página depende de bibliotecas externas via CDN) ou tente abrir em outro navegador.';
+    }
+  });
+</script>
+<script type="text/babel" data-presets="react">
+
+const { useState, useMemo } = React;
+
+/* ===== Ícones SVG inline (substituem lucide-react, que exige bundler) ===== */
+const Icon = ({ children, size = 16, color = "currentColor", style }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color}
+       strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={style}>
+    {children}
+  </svg>
+);
+const MapPin = (p) => <Icon {...p}><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="3"/></Icon>;
+const GraduationCap = (p) => <Icon {...p}><path d="M22 10 12 5 2 10l10 5 10-5Z"/><path d="M6 12v5c0 1.5 3 3 6 3s6-1.5 6-3v-5"/></Icon>;
+const Clock = (p) => <Icon {...p}><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></Icon>;
+const Wallet = (p) => <Icon {...p}><rect x="2" y="6" width="20" height="14" rx="2"/><path d="M2 10h20"/><path d="M16 14h2"/></Icon>;
+const ArrowRight = (p) => <Icon {...p}><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></Icon>;
+const Filter = (p) => <Icon {...p}><path d="M22 3H2l8 9.46V19l4 2v-8.54L22 3Z"/></Icon>;
+const Train = (p) => <Icon {...p}><rect x="4" y="3" width="16" height="13" rx="2"/><path d="M4 11h16"/><path d="M12 3v8"/><path d="m8 19-2 3"/><path d="m18 22-2-3"/><circle cx="8" cy="14" r="0.5" fill={p.color || "currentColor"}/><circle cx="16" cy="14" r="0.5" fill={p.color || "currentColor"}/></Icon>;
+
+/* ===== Dados (pesquisados em fontes oficiais das instituições, jun/2026) ===== */
+const CURSOS = [
+  {
+    id: "upe-gnh-eng-software",
+    instituicao: "UPE",
+    nomeIES: "Universidade de Pernambuco",
+    cidade: "Garanhuns",
+    tipo: "publica",
+    custo: "Gratuito",
+    curso: "Engenharia de Software",
+    grau: "Bacharelado",
+    duracao: "4 anos (8 semestres)",
+    turno: "Diurno",
+    cargaHoraria: "3.345h",
+    ingresso: "SSA (50%) + SiSU (50%)",
+    vagas: "30 por entrada (1º semestre)",
+    resumo: "Forma profissionais para todo o ciclo de vida do software: concepção, requisitos, arquitetura, construção, testes e manutenção.",
+    atuacao: ["Desenvolvedor(a) de software", "Arquiteto(a) de soluções", "Engenheiro(a) de requisitos", "Gestor(a) de projetos de TI"],
+    diferencial: "Único bacharelado em Eng. de Software do Agreste, com corpo docente ligado ao mestrado em Eng. da Computação.",
+  },
+  {
+    id: "upe-gnh-lic-computacao",
+    instituicao: "UPE",
+    nomeIES: "Universidade de Pernambuco",
+    cidade: "Garanhuns",
+    tipo: "publica",
+    custo: "Gratuito",
+    curso: "Licenciatura em Ciências da Computação",
+    grau: "Licenciatura",
+    duracao: "Presencial ou EAD",
+    turno: "A confirmar no edital",
+    cargaHoraria: "Conforme PPC",
+    ingresso: "SSA (50%) + SiSU (50%)",
+    vagas: "Conforme edital do semestre",
+    resumo: "Forma professores(as) para ensinar computação na educação básica e em cursos técnicos, unindo fundamentos de programação à didática.",
+    atuacao: ["Professor(a) de informática/computação", "Formador(a) em cursos técnicos", "Desenvolvedor(a) de material didático em TI"],
+    diferencial: "Caminho natural para quem quer ensinar tecnologia, com oferta também na modalidade EAD.",
+  },
+  {
+    id: "ufape-gnh-bcc",
+    instituicao: "UFAPE",
+    nomeIES: "Universidade Federal do Agreste de Pernambuco",
+    cidade: "Garanhuns",
+    tipo: "publica",
+    custo: "Gratuito",
+    curso: "Ciência da Computação",
+    grau: "Bacharelado",
+    duracao: "4 anos (8 semestres)",
+    turno: "Noturno",
+    cargaHoraria: "3.200h",
+    ingresso: "SiSU",
+    vagas: "80 por ano (40 por semestre)",
+    resumo: "Base científica e tecnológica sólida em algoritmos, banco de dados, redes, IA e engenharia de software, com foco em pesquisa e mercado.",
+    atuacao: ["Cientista da Computação / Pesquisador(a)", "Desenvolvedor(a) de sistemas", "Administrador(a) de banco de dados", "Empreendedor(a) de startup"],
+    diferencial: "Curso noturno em universidade federal: permite trabalhar de dia e estudar de noite, sem custo de mensalidade.",
+  },
+  {
+    id: "ifpe-gnh-ads",
+    instituicao: "IFPE",
+    nomeIES: "Instituto Federal de Pernambuco",
+    cidade: "Garanhuns",
+    tipo: "publica",
+    custo: "Gratuito",
+    curso: "Análise e Desenvolvimento de Sistemas",
+    grau: "Tecnólogo",
+    duracao: "3 anos e 6 meses",
+    turno: "Noturno",
+    cargaHoraria: "2.680h",
+    ingresso: "Histórico escolar ou nota do ENEM",
+    vagas: "70 por ano (2 entradas semestrais)",
+    resumo: "Curso com conceito 5 do MEC (nota máxima). Forma o ciclo completo de desenvolvimento de sistemas com forte conexão ao mercado local.",
+    atuacao: ["Desenvolvedor(a) full stack", "Analista de sistemas", "Suporte e infraestrutura de TI", "Freelancer / autônomo em desenvolvimento"],
+    diferencial: "Primeira turma teve 100% dos formandos já empregados na área antes mesmo da conclusão.",
+  },
+  {
+    id: "upe-car-eng-software",
+    instituicao: "UPE",
+    nomeIES: "Universidade de Pernambuco",
+    cidade: "Caruaru",
+    tipo: "publica",
+    custo: "Gratuito",
+    curso: "Engenharia de Software",
+    grau: "Bacharelado",
+    duracao: "4 anos (8 semestres)",
+    turno: "A confirmar no edital",
+    cargaHoraria: "Conforme PPC",
+    ingresso: "SSA (50%) + SiSU (50%)",
+    vagas: "Conforme edital do semestre",
+    resumo: "Mesma matriz pedagógica do curso de Garanhuns, em parceria com o ecossistema de tecnologia de Caruaru e o Porto Digital.",
+    atuacao: ["Desenvolvedor(a) de software", "Arquiteto(a) de soluções", "Gestor(a) de projetos de TI"],
+    diferencial: "Caruaru concentra um polo de empresas de tecnologia em expansão, com escritório do Porto Digital na cidade.",
+  },
+  {
+    id: "upe-car-sistemas-info",
+    instituicao: "UPE",
+    nomeIES: "Universidade de Pernambuco",
+    cidade: "Caruaru",
+    tipo: "publica",
+    custo: "Gratuito",
+    curso: "Sistemas de Informação",
+    grau: "Bacharelado",
+    duracao: "4 anos (8 semestres)",
+    turno: "A confirmar no edital",
+    cargaHoraria: "Conforme PPC",
+    ingresso: "SSA (50%) + SiSU (50%)",
+    vagas: "Conforme edital do semestre",
+    resumo: "Une tecnologia e gestão: forma profissionais para aplicar TI na solução de problemas de negócio dentro das organizações.",
+    atuacao: ["Analista de sistemas", "Consultor(a) de TI", "Gestor(a) de projetos", "Analista de dados para negócios"],
+    diferencial: "Para quem gosta tanto de programar quanto de entender como a tecnologia resolve problemas de gestão.",
+  },
+  {
+    id: "ufpe-car-eng-software",
+    instituicao: "UFPE",
+    nomeIES: "Universidade Federal de Pernambuco · Campus Agreste",
+    cidade: "Caruaru",
+    tipo: "publica",
+    custo: "Gratuito",
+    curso: "Engenharia de Software",
+    grau: "Bacharelado",
+    duracao: "4 a 5 anos",
+    turno: "A confirmar no edital",
+    cargaHoraria: "Conforme PPC",
+    ingresso: "SiSU",
+    vagas: "Conforme edital do SiSU",
+    resumo: "Curso criado em parceria entre o Centro de Informática da UFPE (CIn), o CESAR e o Porto Digital, com forte ligação ao mercado de tecnologia de Pernambuco.",
+    atuacao: ["Desenvolvedor(a) de software", "Engenheiro(a) de qualidade", "Pesquisador(a) em computação"],
+    diferencial: "Mesma rede de parceiros (CIn, CESAR, Porto Digital) que sustenta os cursos de referência da UFPE em Recife.",
+  },
+  {
+    id: "ufpe-rec-ciencia-computacao",
+    instituicao: "UFPE",
+    nomeIES: "Universidade Federal de Pernambuco · Recife",
+    cidade: "Recife",
+    tipo: "publica",
+    custo: "Gratuito",
+    curso: "Ciência da Computação",
+    grau: "Bacharelado",
+    duracao: "4 anos e meio",
+    turno: "A confirmar no edital",
+    cargaHoraria: "3.200h",
+    ingresso: "SiSU",
+    vagas: "50 por semestre",
+    resumo: "Curso do Centro de Informática (CIn), referência nacional em ensino e pesquisa em computação, com forte tradição em IA e algoritmos.",
+    atuacao: ["Cientista da Computação", "Pesquisador(a) em IA", "Desenvolvedor(a) de software", "Carreira acadêmica (mestrado/doutorado)"],
+    diferencial: "CIn-UFPE é nota máxima na CAPES e está no coração do Porto Digital, um dos maiores polos de tecnologia do Brasil.",
+  },
+  {
+    id: "ufpe-rec-eng-computacao",
+    instituicao: "UFPE",
+    nomeIES: "Universidade Federal de Pernambuco · Recife",
+    cidade: "Recife",
+    tipo: "publica",
+    custo: "Gratuito",
+    curso: "Engenharia da Computação",
+    grau: "Bacharelado",
+    duracao: "5 anos",
+    turno: "A confirmar no edital",
+    cargaHoraria: "3.600h",
+    ingresso: "SiSU",
+    vagas: "50 por semestre",
+    resumo: "Une software e hardware: sistemas embarcados, robótica, circuitos e computação distribuída, com nota máxima no ENADE.",
+    atuacao: ["Engenheiro(a) de sistemas embarcados", "Engenheiro(a) de hardware", "Desenvolvedor(a) de software", "Pesquisador(a) em robótica/IA"],
+    diferencial: "Conceito 5 no ENADE e parcerias com Apple, Samsung, Motorola e Stellantis através do CIn.",
+  },
+  {
+    id: "ufpe-rec-sistemas-info",
+    instituicao: "UFPE",
+    nomeIES: "Universidade Federal de Pernambuco · Recife",
+    cidade: "Recife",
+    tipo: "publica",
+    custo: "Gratuito",
+    curso: "Sistemas de Informação",
+    grau: "Bacharelado",
+    duracao: "4 anos",
+    turno: "A confirmar no edital",
+    cargaHoraria: "3.000h",
+    ingresso: "SiSU",
+    vagas: "35 por semestre",
+    resumo: "Combina computação e administração, formando profissionais para liderar tecnologia dentro de empresas de qualquer porte.",
+    atuacao: ["Analista de sistemas", "Gestor(a) de TI", "Consultor(a) de processos", "Product manager"],
+    diferencial: "Trilha mais próxima de quem quer unir tecnologia com gestão de pessoas e de negócio.",
+  },
+  {
+    id: "estacio-gnh-ads",
+    instituicao: "Estácio",
+    nomeIES: "Estácio · Polo Garanhuns (EAD)",
+    cidade: "Garanhuns",
+    tipo: "privada-ead",
+    custo: "Mensalidade (bolsas via ENEM)",
+    curso: "Análise e Desenvolvimento de Sistemas",
+    grau: "Tecnólogo",
+    duracao: "Aprox. 2 a 2,5 anos",
+    turno: "Flexível (EAD)",
+    cargaHoraria: "Conforme matriz do curso",
+    ingresso: "Vestibular próprio ou nota do ENEM",
+    vagas: "Fluxo contínuo",
+    resumo: "Graduação a distância com polo de apoio presencial em Garanhuns para provas e atividades obrigatórias.",
+    atuacao: ["Desenvolvedor(a) de sistemas", "Suporte técnico", "Freelancer em programação"],
+    diferencial: "Ideal para quem já trabalha e precisa de flexibilidade de horário, sem se deslocar para a capital.",
+  },
+  {
+    id: "cruzeiro-gnh-ads",
+    instituicao: "Cruzeiro do Sul",
+    nomeIES: "Universidade Cruzeiro do Sul · Polo Garanhuns (EAD)",
+    cidade: "Garanhuns",
+    tipo: "privada-ead",
+    custo: "Mensalidade (descontos em parceiros)",
+    curso: "Análise e Desenvolvimento de Sistemas",
+    grau: "Tecnólogo",
+    duracao: "Aprox. 2 a 2,5 anos",
+    turno: "Flexível (EAD)",
+    cargaHoraria: "Conforme matriz do curso",
+    ingresso: "Vestibular próprio ou nota do ENEM",
+    vagas: "Fluxo contínuo",
+    resumo: "Outra opção EAD com polo físico na cidade, útil para provas, tutoria presencial e emissão de documentos.",
+    atuacao: ["Desenvolvedor(a) de sistemas", "Administrador(a) de banco de dados", "Suporte técnico"],
+    diferencial: "Mensalidades entre as mais acessíveis do mercado EAD, com polo já instalado em Garanhuns.",
+  },
+];
+
+const CIDADES = ["Todas", "Garanhuns", "Caruaru", "Recife"];
+const TIPOS = [
+  { id: "todas", label: "Todas" },
+  { id: "publica", label: "Públicas (gratuitas)" },
+  { id: "privada-ead", label: "Privadas / EAD" },
+];
+
+const corCidade = { Garanhuns: "#1f6f54", Caruaru: "#a8541f", Recife: "#1d4f8a" };
+
+function Etiqueta({ children, tone = "neutral" }) {
+  const tones = {
+    neutral: { bg: "#eef0ea", fg: "#3a3f33" },
+    publica: { bg: "#e3efe6", fg: "#1f6f54" },
+    privada: { bg: "#f4e9da", fg: "#8a5a23" },
+  };
+  const t = tones[tone] || tones.neutral;
+  return (
+    <span style={{ background: t.bg, color: t.fg, fontSize: "0.72rem", fontWeight: 600, letterSpacing: "0.02em", padding: "0.2rem 0.55rem", borderRadius: "999px", whiteSpace: "nowrap" }}>
+      {children}
+    </span>
+  );
+}
+
+function InfoMini({ icon, label, valor }) {
+  return (
+    <div style={{ display: "flex", flexDirection: "column", gap: "0.15rem" }}>
+      <div style={{ display: "flex", alignItems: "center", gap: "0.3rem", color: "#8a8468" }}>
+        {icon}
+        <span style={{ fontSize: "0.7rem", fontWeight: 600, letterSpacing: "0.02em" }}>{label.toUpperCase()}</span>
+      </div>
+      <span style={{ fontSize: "0.86rem", color: "#2a2718", fontWeight: 500 }}>{valor}</span>
+    </div>
+  );
+}
+
+function CursoCard({ item, aberto, onToggle }) {
+  const cor = corCidade[item.cidade] || "#3a3f33";
+  return (
+    <div style={{ border: "1px solid #ddd8c8", borderRadius: "14px", background: "#fffdf8", overflow: "hidden", transition: "box-shadow 0.2s ease, transform 0.2s ease", boxShadow: aberto ? "0 10px 28px rgba(40,35,20,0.10)" : "0 1px 2px rgba(40,35,20,0.04)" }}>
+      <button onClick={onToggle} style={{ width: "100%", textAlign: "left", background: "transparent", border: "none", cursor: "pointer", padding: "1.1rem 1.3rem", display: "flex", flexDirection: "column", gap: "0.6rem" }}>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: "0.75rem" }}>
+          <div>
+            <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", marginBottom: "0.25rem" }}>
+              <span style={{ width: "8px", height: "8px", borderRadius: "50%", background: cor, display: "inline-block", flexShrink: 0 }} />
+              <span style={{ fontSize: "0.78rem", color: cor, fontWeight: 700, letterSpacing: "0.03em" }}>{item.cidade.toUpperCase()}</span>
+            </div>
+            <h3 style={{ fontFamily: "'Fraunces', Georgia, serif", fontSize: "1.28rem", fontWeight: 600, margin: 0, color: "#2a2718", lineHeight: 1.25 }}>{item.curso}</h3>
+            <p style={{ margin: "0.2rem 0 0", fontSize: "0.92rem", color: "#5c5848" }}>{item.nomeIES} &middot; {item.grau}</p>
+          </div>
+          <ArrowRight size={20} color="#8a8468" style={{ transform: aberto ? "rotate(90deg)" : "rotate(0deg)", transition: "transform 0.2s ease", flexShrink: 0, marginTop: "0.3rem" }} />
+        </div>
+        <div style={{ display: "flex", gap: "0.4rem", flexWrap: "wrap" }}>
+          <Etiqueta tone={item.tipo === "publica" ? "publica" : "privada"}>{item.tipo === "publica" ? "Pública / gratuita" : "Privada / EAD"}</Etiqueta>
+          <Etiqueta>{item.duracao}</Etiqueta>
+          <Etiqueta>{item.turno}</Etiqueta>
+        </div>
+      </button>
+
+      {aberto && (
+        <div style={{ padding: "0 1.3rem 1.3rem", borderTop: "1px solid #ece6d4" }}>
+          <p style={{ fontSize: "0.95rem", color: "#3a3722", lineHeight: 1.55, margin: "1rem 0" }}>{item.resumo}</p>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(140px, 1fr))", gap: "0.8rem", marginBottom: "1rem" }}>
+            <InfoMini icon={<Clock size={15} />} label="Carga horária" valor={item.cargaHoraria} />
+            <InfoMini icon={<Wallet size={15} />} label="Custo" valor={item.custo} />
+            <InfoMini icon={<GraduationCap size={15} />} label="Ingresso" valor={item.ingresso} />
+            <InfoMini icon={<MapPin size={15} />} label="Vagas" valor={item.vagas} />
+          </div>
+          <div style={{ marginBottom: "0.9rem" }}>
+            <p style={{ fontSize: "0.78rem", fontWeight: 700, color: "#8a5a23", margin: "0 0 0.4rem", letterSpacing: "0.02em" }}>ONDE O EGRESSO ATUA</p>
+            <div style={{ display: "flex", gap: "0.4rem", flexWrap: "wrap" }}>
+              {item.atuacao.map((a) => <Etiqueta key={a}>{a}</Etiqueta>)}
+            </div>
+          </div>
+          <div style={{ background: "#f3efe0", borderRadius: "10px", padding: "0.75rem 0.9rem", fontSize: "0.88rem", color: "#4a4630", lineHeight: 1.5 }}>
+            <strong style={{ color: "#2a2718" }}>Por que considerar: </strong>{item.diferencial}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function CursosTech() {
+  const [cidade, setCidade] = useState("Todas");
+  const [tipo, setTipo] = useState("todas");
+  const [abertoId, setAbertoId] = useState(null);
+  const [filtrosAbertos, setFiltrosAbertos] = useState(false);
+
+  const filtrados = useMemo(() => {
+    return CURSOS.filter((c) => {
+      const passaCidade = cidade === "Todas" || c.cidade === cidade;
+      const passaTipo = tipo === "todas" || c.tipo === tipo;
+      return passaCidade && passaTipo;
+    });
+  }, [cidade, tipo]);
+
+  const porCidade = useMemo(() => {
+    const grupos = {};
+    filtrados.forEach((c) => {
+      grupos[c.cidade] = grupos[c.cidade] || [];
+      grupos[c.cidade].push(c);
+    });
+    return grupos;
+  }, [filtrados]);
+
+  const ordemCidades = ["Garanhuns", "Caruaru", "Recife"].filter((c) => porCidade[c]);
+
+  return (
+    <div style={{ fontFamily: "'Inter', system-ui, sans-serif", background: "#f7f4ea", minHeight: "100vh", color: "#2a2718" }}>
+      <header style={{ padding: "3.2rem 1.5rem 2.4rem", maxWidth: "920px", margin: "0 auto" }}>
+        <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", marginBottom: "1.1rem" }}>
+          <Train size={18} color="#8a5a23" />
+          <span style={{ fontSize: "0.8rem", fontWeight: 700, color: "#8a5a23", letterSpacing: "0.04em" }}>
+            MAPA DE ROTAS · TÉCNICO EM DESENVOLVIMENTO DE SISTEMAS
+          </span>
+        </div>
+        <h1 style={{ fontFamily: "'Fraunces', Georgia, serif", fontSize: "clamp(2rem, 5vw, 3.1rem)", lineHeight: 1.08, fontWeight: 600, margin: "0 0 1rem", color: "#211f14" }}>
+          Depois do técnico, para onde sua linha vai?
+        </h1>
+        <p style={{ fontSize: "1.08rem", color: "#4a4630", maxWidth: "680px", lineHeight: 1.6 }}>
+          Um panorama dos cursos superiores de tecnologia mais próximos de você no Agreste de Pernambuco e em Recife: o que cada um ensina, quanto custa, quanto tempo leva e onde você pode trabalhar depois de formado.
+        </p>
+      </header>
+
+      <div style={{ maxWidth: "920px", margin: "0 auto", padding: "0 1.5rem", position: "sticky", top: 0, zIndex: 5 }}>
+        <div style={{ background: "#fffdf8", border: "1px solid #ddd8c8", borderRadius: "14px", padding: "0.9rem 1.1rem", display: "flex", flexWrap: "wrap", gap: "0.7rem", alignItems: "center", boxShadow: "0 4px 16px rgba(40,35,20,0.06)" }}>
+          <button onClick={() => setFiltrosAbertos((v) => !v)} style={{ display: "flex", alignItems: "center", gap: "0.35rem", background: "#211f14", color: "#f7f4ea", border: "none", borderRadius: "999px", padding: "0.45rem 0.9rem", fontSize: "0.85rem", fontWeight: 600, cursor: "pointer" }}>
+            <Filter size={14} />
+            Filtros
+          </button>
+
+          <div style={{ display: filtrosAbertos ? "flex" : "none", gap: "0.5rem", flexWrap: "wrap", flex: 1 }}>
+            <div style={{ display: "flex", gap: "0.4rem", flexWrap: "wrap" }}>
+              {CIDADES.map((c) => (
+                <button key={c} onClick={() => setCidade(c)} style={{ padding: "0.4rem 0.8rem", borderRadius: "999px", border: cidade === c ? "1.5px solid #1f6f54" : "1.5px solid #ddd8c8", background: cidade === c ? "#e3efe6" : "transparent", color: cidade === c ? "#1f6f54" : "#5c5848", fontSize: "0.82rem", fontWeight: 600, cursor: "pointer" }}>
+                  {c}
+                </button>
+              ))}
+            </div>
+            <div style={{ width: "1px", background: "#ddd8c8", margin: "0 0.2rem" }} />
+            <div style={{ display: "flex", gap: "0.4rem", flexWrap: "wrap" }}>
+              {TIPOS.map((t) => (
+                <button key={t.id} onClick={() => setTipo(t.id)} style={{ padding: "0.4rem 0.8rem", borderRadius: "999px", border: tipo === t.id ? "1.5px solid #8a5a23" : "1.5px solid #ddd8c8", background: tipo === t.id ? "#f4e9da" : "transparent", color: tipo === t.id ? "#8a5a23" : "#5c5848", fontSize: "0.82rem", fontWeight: 600, cursor: "pointer" }}>
+                  {t.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <span style={{ fontSize: "0.82rem", color: "#8a8468", marginLeft: "auto" }}>
+            {filtrados.length} curso{filtrados.length !== 1 ? "s" : ""}
+          </span>
+        </div>
+      </div>
+
+      <main style={{ maxWidth: "920px", margin: "0 auto", padding: "2rem 1.5rem 4rem" }}>
+        {ordemCidades.length === 0 && (
+          <p style={{ textAlign: "center", color: "#8a8468", padding: "3rem 0" }}>Nenhum curso encontrado com esses filtros.</p>
+        )}
+
+        {ordemCidades.map((cid) => (
+          <section key={cid} style={{ marginBottom: "2.6rem" }}>
+            <div style={{ display: "flex", alignItems: "center", gap: "0.6rem", marginBottom: "1rem" }}>
+              <span style={{ width: "10px", height: "10px", borderRadius: "50%", background: corCidade[cid] }} />
+              <h2 style={{ fontFamily: "'Fraunces', Georgia, serif", fontSize: "1.5rem", fontWeight: 600, margin: 0, color: corCidade[cid] }}>{cid}</h2>
+              <span style={{ fontSize: "0.85rem", color: "#8a8468" }}>
+                {cid === "Garanhuns" && "· onde você está"}
+                {cid === "Caruaru" && "· ~100 km, polo de tecnologia em crescimento"}
+                {cid === "Recife" && "· ~230 km, capital e Porto Digital"}
+              </span>
+            </div>
+            <div style={{ display: "flex", flexDirection: "column", gap: "0.8rem" }}>
+              {porCidade[cid].map((item) => (
+                <CursoCard key={item.id} item={item} aberto={abertoId === item.id} onToggle={() => setAbertoId(abertoId === item.id ? null : item.id)} />
+              ))}
+            </div>
+          </section>
+        ))}
+      </main>
+
+      <footer style={{ maxWidth: "920px", margin: "0 auto", padding: "0 1.5rem 3rem", fontSize: "0.78rem", color: "#8a8468", lineHeight: 1.6 }}>
+        <div style={{ borderTop: "1px solid #ddd8c8", paddingTop: "1.2rem" }}>
+          <p style={{ margin: "0 0 0.4rem" }}>
+            Dados levantados em junho de 2026 a partir dos sites oficiais de cada instituição (UPE, UFAPE, IFPE, UFPE) e dos portais das faculdades privadas citadas. Vagas, turnos e editais podem mudar a cada semestre: confirme sempre no site oficial antes de se inscrever no processo seletivo.
+          </p>
+          <p style={{ margin: 0 }}>Material de apoio para orientação de carreira · ETEGEC / ETE São Bento do Una</p>
+        </div>
+      </footer>
+    </div>
+  );
+}
+
+const root = ReactDOM.createRoot(document.getElementById("root"));
+root.render(<CursosTech />);
+</script>
+</body>
+</html>
